@@ -1,0 +1,93 @@
+<div class="container py-4">
+    <p>{{titulo}}</p>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <div class="input-group mb-3">
+                <span class="input-group-text" id="basic-addon1">Peso</span>
+                <input type="number" [(ngModel)]="oImc.peso" class="form-control"
+                    placeholder="Introduzca su peso en Kg." aria-label="Username" aria-describedby="basic-addon1">
+            </div>
+            <div class="input-group mb-3">
+                <span class="input-group-text" id="basic-addon1">Peso</span>
+                <input type="number" [(ngModel)]="oImc.altura" class="form-control"
+                    placeholder="Introduzca su altura en m." aria-label="Username" aria-describedby="basic-addon1">
+            </div>
+            <button class="btn btn-primary" (click)="calcularIMC()" [disabled]="!oImc.peso || !oImc.altura">Calcular
+                IMC</button>
+        </div>
+        <div class="col-12 col-md-6">
+
+            @if (oImc.imc && oImc.lectura != ""){
+            <div>
+                Su Indice de Masa Corporal es {{oImc.imc.toFixed(2)}} ({{oImc.lectura}})
+            </div>
+            <img [src]="oImc.foto" alt="estado imc" class="img-thumbnail"
+                style="width: 50px; height: 100px; object-fit: cover;" />
+            }
+        </div>
+    </div>   
+
+    @if (imcList.length > 0){
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="card-title mb-0">Histórico</h5>
+
+                <div class="d-flex gap-2">
+                    <button (click)="ordenarPorImc()" class="btn btn-outline-secondary btn-sm">
+                        Ordenar por IMC
+                    </button>
+                    <button (click)="borrarTablaImc()" class="btn btn-outline-danger btn-sm">
+                        Borrar listado
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr class="text-center">
+                            <th>PESO</th>
+                            <th>ALTURA</th>
+                            <th>IMC</th>
+                            <th>LECTURA</th>
+                            <th>FOTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for(auximc of imcList; track $index)
+                    {
+                        <tr class="text-center">
+                            <td>{{auximc.peso}}</td>
+                            <td>{{auximc.altura}}</td>
+                            <td><strong>{{auximc.imc.toFixed(2)}}</strong></td>
+                            <td>
+                                <span [class]="getColorCategoria(auximc.categoria)">
+                                    {{ auximc.lectura }}
+                                </span></td>
+                            <td>
+                                <img src="{{ auximc.foto }}" alt="estado imc" class="rounded"
+                                    style="width: 25px; height: 60px; object-fit: cover;">
+                            </td>
+                        </tr>
+                    }                    
+                    </tbody>
+                </table>
+            </div>
+            
+            <hr class="my-3" />
+            <div class="row text-center">
+                <div class="col-12 col-md-6">
+                    <div class="text-muted">MEDIA altura</div>
+                    <div class="fs-5"><strong>{{ mediaAltura.toFixed(2) }}</strong></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="text-muted">MEDIA peso</div>
+                    <div class="fs-5"><strong>{{ mediaPeso.toFixed(2) }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,1 @@
+export const RUTA_SERVICIO_ALUMNOS:string = "https://my-json-server.typicode.com/valexx55/angularesjson/alumno"

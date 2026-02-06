@@ -1,0 +1,45 @@
+<form #formulario_alumno="ngForm" (ngSubmit)="editando ? modificarAlumno() : crearAlumno()">
+    <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input type="text" #nombre="ngModel" [(ngModel)]="alumno.nombre" 
+               class="form-control" id="nombre" name="nombre" 
+               placeholder="Introduzca un nombre"
+               required pattern=".{4,15}">
+        <div class="alert alert-danger" [hidden]="nombre.valid||nombre.pristine">
+            Nombre entre 4 y 15 carácteres
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="apellido">Apellido</label>
+        <input type="text" #apellido="ngModel" [(ngModel)]="alumno.apellido" 
+               class="form-control" id="apellido" name="apellido" 
+               placeholder="Introduzca apellido"
+               required>
+        <div class="alert alert-danger" [hidden]="apellido.valid||apellido.pristine">
+            Introduzca un apellido
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="correo">Email</label>
+        <input type="email" #correo="ngModel" [(ngModel)]="alumno.email" 
+               class="form-control" id="correo" name="correo" 
+               placeholder="Introduzca un email"
+               required email>
+        <div class="alert alert-danger" [hidden]="correo.valid||correo.pristine">
+            Introduzca un email correcto
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="edad">Edad</label>
+        <input type="number" #edad="ngModel" [(ngModel)]="alumno.edad" 
+               class="form-control" id="edad" name="edad" 
+               placeholder="Introduzca una edad"
+               required min="0" max="130">
+        <div class="alert alert-danger" [hidden]="edad.valid||edad.pristine">
+            Introduzca una edad entre 0 y 130 carácteres
+        </div>
+    </div>
+    <br>
+    <!--<button type="submit" class="{{(editando) ? 'btn btn-success' : 'btn btn-primary'}}" [disabled]="!formulario_alumno.valid">{{(editando) ? 'ACTUALIZAR' : 'CREAR' }}</button>-->
+    <button type="submit" [class]="(editando) ? 'btn btn-success' : 'btn btn-primary'" [disabled]="!formulario_alumno.valid">{{(editando) ? 'ACTUALIZAR' : 'CREAR' }}</button>
+</form>
