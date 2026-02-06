@@ -40,6 +40,5 @@
         </div>
     </div>
     <br>
-    <!--<button type="submit" class="{{(editando) ? 'btn btn-success' : 'btn btn-primary'}}" [disabled]="!formulario_alumno.valid">{{(editando) ? 'ACTUALIZAR' : 'CREAR' }}</button>-->
-    <button type="submit" [class]="(editando) ? 'btn btn-success' : 'btn btn-primary'" [disabled]="!formulario_alumno.valid">{{(editando) ? 'ACTUALIZAR' : 'CREAR' }}</button>
+    <button type="submit" class="{{editando ? 'btn btn-success' : 'btn btn-primary'}}" [disabled]="!formulario_alumno.valid">{{editando ? 'ACTUALIZAR' : 'CREAR'}}</button>
 </form>

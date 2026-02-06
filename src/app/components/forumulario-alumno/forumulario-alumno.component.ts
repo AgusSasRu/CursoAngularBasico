@@ -2,11 +2,10 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Alumno } from '../../models/alumno';
 import { AlumnoService } from '../../services/alumno.service';
-import { Observer } from 'rxjs';
+import { firstValueFrom, Observer } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
-import * as AlumnosActions from '../../alumnos/store/alumnos.actions';
 import { Store } from '@ngrx/store';
-import { AlumnosState } from '../../alumnos/store/alumnos.state';
+import * as AlumnoActions from '../../alumnos/store/alumnos.actions';
 
 @Component({
   selector: 'app-forumulario-alumno',
@@ -15,76 +14,65 @@ import { AlumnosState } from '../../alumnos/store/alumnos.state';
   styleUrl: './forumulario-alumno.component.css'
 })
 export class ForumularioAlumnoComponent implements OnInit {
-  alumno!: Alumno
-  alumnoSvc: AlumnoService = inject(AlumnoService)
-  observer: Observer<Alumno>
-  editando!: Boolean
-  store: Store<AlumnosState> = inject(Store)
-  
-  constructor(private router: Router, private ruta: ActivatedRoute) {
+  alumno!:Alumno  
+  alumnoSvc:AlumnoService=inject(AlumnoService)
+  observer:Observer<Alumno>
+  editando!:boolean
+  store = inject(Store)
+
+  constructor(private router:Router, private ruta:ActivatedRoute){
     this.alumno = new Alumno()
-      
+
     this.observer = {
       complete: () => console.log('Ha terminado'),
+      error: (error) => console.error(`error = ${error}`),
       next: (alumno) => {
-        console.log(alumno.id)        
+        console.log(alumno.id)
         if(this.editando) {
-          this.store.dispatch(AlumnosActions.updateAlumnoSuccess({ alumno }))
+          this.store.dispatch(AlumnoActions.updateAlumnoSuccess({alumno}))
         } else {
-          this.store.dispatch(AlumnosActions.createAlumnoSuccess({ alumno }))
-        }
-        alert(`El alumno ${alumno.nombre} ${alumno.apellido} ha sido ${this.editando ? 'modificado' : 'insertado'} correctamente`)
+          this.store.dispatch(AlumnoActions.createAlumnoSuccess({alumno}))
+        }        
+        alert(`El alumno ${alumno.nombre} ${alumno.apellido} ha sido ${this.editando ? 'editado' : 'insertado'} correctamente`)
         this.router.navigateByUrl("/alumnos")
-        sessionStorage.clear()        
-      },
-      error: (error) => console.error(`error = ${error}`)
+        sessionStorage.clear()
+      }      
     }
   }
 
   async ngOnInit(): Promise<void> {
-    let alumnoedicion!: Alumno | null
+    let alumnoed : Alumno|null = null
 
-    /*OPCIÓN 1*/
-    alumnoedicion = this.alumnoSvc.alumnoEnEdicion
-    //this.alumnoSvc.limpiarAlumnoEnEdicion()
-
-    /*OPCIÓN 2*/
-    if (alumnoedicion == null) {
-      let alumnoSerialized = sessionStorage.getItem("alumnoed")
-      alumnoedicion = JSON.parse(alumnoSerialized!)
-      sessionStorage.removeItem("alumnoed")
+    //OPCIÓN 1
+    alumnoed = this.alumnoSvc.getAlumnoEnEdicion();
+    if(alumnoed != null){
+      this.alumno = alumnoed      
     }
 
-    /*OPCIÓN 3*/
-    if (alumnoedicion == null) {
-      let alumnoId = this.ruta.snapshot.paramMap.get('id')
-      if (alumnoId != null) {
-        await this.alumnoSvc.leerAlumnoPorId(+alumnoId).subscribe({
-          complete: () => console.log('Ha terminado'),
-          next: (alumno) => {
-            console.log(alumno.id)
-            alumnoedicion = alumno
-            //this.alumno = alumno
-            //this.editando = true
-          },
-          error: (error) => console.error(`error = ${error}`)
-        })
-      }
+    //OPCIÓN 2
+    let alumnoSerialized = sessionStorage.getItem("alumnoed")
+    if(alumnoSerialized != null){
+      alumnoed = JSON.parse(alumnoSerialized)
+      sessionStorage.removeItem("alumnoed")      
     }
 
-    if (alumnoedicion != null) {
-      this.alumno = {...alumnoedicion}
+    //OPCIÓN 3
+    let alumnoId = this.ruta.snapshot.paramMap.get('id');    
+    if(alumnoId != null){
+      alumnoed = await firstValueFrom(this.alumnoSvc.leerAlumnoPorId(+alumnoId))
+    }
+    
+    if(alumnoed != null){
+      this.alumno = alumnoed
       this.editando = true
     }
   }
 
-
-
-  crearAlumno() {
+  crearAlumno(){
     this.alumnoSvc.crearAlumno(this.alumno).subscribe(this.observer)
   }
 
-  modificarAlumno() {
+  modificarAlumno(){
     this.alumnoSvc.modificarAlumno(this.alumno).subscribe(this.observer)
   }
 }

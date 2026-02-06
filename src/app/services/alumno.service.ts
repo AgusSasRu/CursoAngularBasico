@@ -8,18 +8,28 @@ import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 @Injectable({
   providedIn: 'root'
 })
-export class AlumnoService {  
+export class AlumnoService {
   cabeceras:HttpHeaders = new HttpHeaders({'content-type':'application/json'});
-  alumnoEnEdicion!:Alumno | null
+  alumnoEnEdicion:Alumno|null
 
-  constructor(private httpClient:HttpClient) {    
+  constructor(private httpClient:HttpClient) {   
+    this.alumnoEnEdicion = null; 
+  }
+
+  setAlumnoEnEdicion(alumno:Alumno){
+    this.alumnoEnEdicion = alumno
+  }
+  
+  getAlumnoEnEdicion ():Alumno|null
+  {
+    return this.alumnoEnEdicion;
   }
 
   leerTodosLosAlumnos(): Observable<Array<Alumno>> {
     return this.httpClient.get<Array<Alumno>>(RUTA_SERVICIO_ALUMNOS)
   }
 
-  leerAlumnoPorId(id:number):Observable<Alumno>{
+  leerAlumnoPorId(id:number) : Observable<Alumno> {
     return this.httpClient.get<Alumno>(`${RUTA_SERVICIO_ALUMNOS}/${id}`)
   }
 
@@ -32,18 +42,6 @@ export class AlumnoService {
   }
 
   modificarAlumno(alumno:Alumno) : Observable<Alumno> {
-    return this.httpClient.put<Alumno>(`${RUTA_SERVICIO_ALUMNOS}/${alumno.id}`, alumno, {headers: this.cabeceras})
-  }
-
-  guardarAlumnoEnedicion(alumno:Alumno) {
-    this.alumnoEnEdicion = alumno;//Se guarda la instancia del alumno que se va a guardar, ya que se pierde al navegar entre components
-  }
-  
-  leerAlumnoEnEdicion() : Alumno | null {
-    return this.alumnoEnEdicion
-  }
-
-  limpiarAlumnoEnEdicion() {
-    this.alumnoEnEdicion = null;
+    return this.httpClient.put<Alumno>(`${RUTA_SERVICIO_ALUMNOS}/${alumno.id}`, alumno, {headers:this.cabeceras})
   }
 }

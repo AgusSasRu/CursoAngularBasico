@@ -1,13 +1,11 @@
 <button class="btn btn-primary" routerLink="/alumno/create">CREAR</button>
 
 <div class="listaAlumnos">
-    @if(loading$ | async) {
+    @if (loading$ | async) {
         <p>Cargando...</p>
     }
-    @else {        
-        <!--@for(alumno of alumnoList; track alumno.id) {
-        con async se actualiza la lista alumnosRedux según los eventos del observable-->
-        @for(alumno of (alumnosRedux$ | async); track alumno.id) {
+    @else {
+        @for (alumno of (alumnosRedux$ | async); track alumno.id) {
             <div class="card">
                 <img class="card-img-top" src="https://randomuser.me/api/portraits/men/{{alumno.id}}.jpg"/>
                 <div class="card-body">
@@ -26,10 +24,6 @@
                         <button class="btn btn-success" (click)="modificarAlumno(alumno)">
                             <ng-icon name="bootstrapPencilFill" size="24"/>
                         </button>
-                        <div class="input-group mb-3">
-                            <label>Forma Edición</label>
-                            <input type="number" [(ngModel)]="numero" min="1" max="3">
-                        </div>
                     </div>
                 </div>
             </div>
